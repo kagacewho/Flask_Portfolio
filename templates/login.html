@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в систему</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">Portfolio</div>
+        <a href="/register">Регистрация</a>
+    </nav>
+
+    <div class="container auth-container">
+        <h2> Вход</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="post" action="/login">
+            <input type="text" name="username" placeholder="Логин" required autocomplete="username">
+            <input type="password" name="password" id="pass" placeholder="Пароль" required autocomplete="current-password">
+
+            <div class="password-toggle">
+                <span class="toggle-text" onclick="togglePassword()">Показать пароль</span>
+            </div>
+
+            <button type="submit" class="btn-login">Войти</button>
+        </form>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const passInput = document.getElementById('pass');
+            const toggleText = document.querySelector('.toggle-text');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                toggleText.textContent = 'Скрыть пароль';
+            } else {
+                passInput.type = 'password';
+                toggleText.textContent = 'Показать пароль';
+            }
+        }
+    </script>
+</body>
+</html>

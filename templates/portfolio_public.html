@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ user.username }} - Профиль</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">Portfolio</div>
+        <div>
+            {% if session.username %}
+                <a href="/my-profile" class="username-link">{{ session.username }}</a>
+                <a href="/">На главную</a>
+                {% if session.username == user.username %}
+                    <a href="/portfolio/edit">Редактировать</a>
+                {% endif %}
+                <a href="/logout">Выйти</a>
+            {% else %}
+                <a href="/">На главную</a>
+                <a href="/login">Войти</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container profile-container">
+        <div class="profile-header">
+            {% if user.avatar_path %}
+                <img src="{{ user.avatar_path }}" alt="{{ user.username }}" class="profile-avatar">
+            {% else %}
+                <div class="profile-avatar-placeholder">{{ user.username[0]|upper }}</div>
+            {% endif %}
+            
+            <div class="profile-info">
+                <h1>{{ user.username }}</h1>
+                {% if session.username == user.username %}
+                    <p class="profile-meta">Это ваш профиль</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if portfolio.short_info %}
+        <section class="profile-section">
+            <h3>Краткая информация</h3>
+            <p class="section-content">{{ portfolio.short_info }}</p>
+        </section>
+        {% endif %}
+
+        {% if portfolio.detailed_info %}
+        <section class="profile-section">
+            <h3>Развернутая информация</h3>
+            <p class="section-content detailed">{{ portfolio.detailed_info }}</p>
+        </section>
+        {% endif %}
+
+        {% if portfolio.projects and portfolio.projects|length > 0 %}
+        <section class="profile-section">
+            <h3>Проекты</h3>
+            <ul class="projects-list">
+                {% for proj in portfolio.projects %}<li>{{ proj }}</li>{% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
+        {% if portfolio.personal_info %}
+        <section class="profile-section">
+            <h3>Контакты</h3>
+            <p class="section-content">{{ portfolio.personal_info }}</p>
+        </section>
+        {% endif %}
+
+        {% if not portfolio.short_info and not portfolio.detailed_info and (not portfolio.projects or portfolio.projects|length == 0) and not portfolio.personal_info %}
+        <div class="empty-profile">
+            <p>Пользователь еще не заполнил свое портфолио</p>
+            {% if session.username == user.username %}
+                <a href="/portfolio/edit" class="btn-primary" style="margin-top: 1rem; display: inline-block;">Заполнить профиль</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

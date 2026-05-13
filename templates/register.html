@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">PortfolioAggregator</div>
+        <a href="/login">Вход</a>
+    </nav>
+
+    <div class="container auth-container">
+        <h2> Регистрация</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="post" action="/register" enctype="multipart/form-data">
+            <input type="text" name="username" placeholder="Имя пользователя" required autocomplete="username">
+            
+            <!-- Поле пароля с уникальным ID, чтобы не конфликтовать с login.html -->
+            <input type="password" name="password" id="reg_pass" placeholder="Пароль" required autocomplete="new-password">
+            
+            <!-- Текстовый переключатель (вместо чекбокса) -->
+            <div class="password-toggle">
+                <span class="toggle-text" onclick="toggleRegPassword()">Показать пароль</span>
+            </div>
+
+            <input type="file" name="avatar" accept="image/*">
+            <p class="hint" style="color: var(--muted); font-size: 0.8rem; margin-top: -0.5rem; margin-bottom: 1.2rem;">
+                Максимум 5MB. Форматы: PNG, JPG, GIF
+            </p>
+
+            <button type="submit" class="btn-register">Зарегистрироваться</button>
+        </form>
+    </div>
+
+    <script>
+        function toggleRegPassword() {
+            const passInput = document.getElementById('reg_pass');
+            const toggleText = document.querySelector('.toggle-text');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                toggleText.textContent = 'Скрыть пароль';
+            } else {
+                passInput.type = 'password';
+                toggleText.textContent = 'Показать пароль';
+            }
+        }
+    </script>
+</body>
+</html>

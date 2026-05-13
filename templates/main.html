@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Портфолио сообщества</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">Portfolio</div>
+        <div>
+            {% if session.username %}
+                <a href="/my-profile" class="username-link">{{ session.username }}</a>
+                <a href="/portfolio/edit">Редактировать</a>
+                <a href="/logout">Выйти</a>
+            {% else %}
+                <a href="/login">Войти</a>
+                <a href="/register">Регистрация</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2> Портфолио сообщества</h2>
+        <p class="subtitle">Все участники и их проекты</p>
+        
+        {% if portfolios and portfolios|length > 0 %}
+            <div class="grid">
+                {% for p in portfolios %}
+                    <a href="/portfolio/{{ p.username }}" class="card">
+                        {% if p.avatar %}
+                            <img src="{{ p.avatar }}" alt="{{ p.username }}">
+                        {% else %}
+                            <div class="avatar-placeholder">{{ p.username[0]|upper }}</div>
+                        {% endif %}
+                        <h3>{{ p.username }}</h3>
+                        <p class="short-info">{{ p.short_info or 'Без описания' }}</p>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>Пока нет зарегистрированных пользователей</p>
+                {% if not session.username %}
+                    <a href="/register" class="btn-primary">Стать первым!</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

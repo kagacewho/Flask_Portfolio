@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактирование портфолио</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">Portfolio</div>
+        <div>
+            {% if session.username %}
+                <a href="/my-profile" class="username-link">{{ session.username }}</a>
+                <a href="/">На главную</a>
+                <a href="/logout">Выйти</a>
+            {% else %}
+                <a href="/">На главную</a>
+                <a href="/login">Войти</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>🛠 Редактирование портфолио</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Основная форма редактирования данных -->
+        <form method="post" id="portfolio-form">
+            
+            <!-- Секция аватара -->
+            <div class="avatar-upload-section">
+                <h3>Ваш аватар</h3>
+                <div class="avatar-preview">
+                    {% if user and user.avatar_path %}
+                        <img src="{{ user.avatar_path }}" alt="{{ user.username }}" class="edit-avatar">
+                    {% else %}
+                        <div class="profile-avatar-placeholder">{{ user.username[0]|upper if user else '?' }}</div>
+                    {% endif %}
+                </div>
+                
+                <!-- Скрытый инпут и видимая кнопка -->
+                <input type="file" id="avatar-upload" name="avatar" accept="image/*" style="display: none;">
+                <label for="avatar-upload" class="file-upload-label">
+                    {{ 'Сменить аватар' if user and user.avatar_path else 'Загрузить аватар' }}
+                </label>
+                <p class="hint">PNG, JPG, GIF до 5MB</p>
+            </div>
+
+            <!-- Поля портфолио -->
+            <label>Краткая информация</label>
+            <input type="text" name="short_info" value="{{ portfolio.short_info }}" placeholder="О себе в двух словах...">
+            
+            <label>Развернутая информация</label>
+            <textarea name="detailed_info" rows="4" placeholder="Подробное описание опыта и навыков...">{{ portfolio.detailed_info }}</textarea>
+            
+            <label>Список проектов (по одному на строку)</label>
+            <textarea name="projects" rows="4" placeholder="Проект 1&#10;Проект 2">{{ projects }}</textarea>
+            
+            <label>Личная информация (контакты)</label>
+            <input type="text" name="personal_info" value="{{ portfolio.personal_info }}" placeholder="Email, Telegram, GitHub...">
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Сохранить изменения</button>
+                <a href="/my-profile" class="btn-secondary">Просмотреть профиль</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Логика мгновенной загрузки аватара
+        const avatarInput = document.getElementById('avatar-upload');
+        avatarInput.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const formData = new FormData();
+                formData.append('avatar', e.target.files[0]);
+                
+                // Показываем превью (визуальный отклик)
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.querySelector('.avatar-preview');
+                    preview.innerHTML = `<img src="${e.target.result}" class="edit-avatar" style="border: 3px solid var(--accent);">`;
+                    // Меняем текст кнопки на "Загрузка..."
+                    document.querySelector('.file-upload-label').innerText = 'Загрузка...';
+                }
+                reader.readAsDataURL(e.target.files[0]);
+
+                // Отправляем на сервер
+                fetch('/portfolio/edit', {
+                    method: 'POST',
+                    body: formData
+                }).then(response => {
+                    if (response.ok) {
+                        document.querySelector('.file-upload-label').innerText = 'Аватар обновлен';
+                        setTimeout(() => window.location.reload(), 1000); // Перезагрузка для обновления базы
+                    } else {
+                        alert('Ошибка при загрузке файла');
+                        window.location.reload();
+                    }
+                }).catch(err => {
+                    console.error(err);
+                    window.location.reload();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
